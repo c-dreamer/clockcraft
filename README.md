@@ -31,7 +31,8 @@ SmartScreen may warn the first time because the exe isn't code-signed. Click **M
 - **Tray icon:** left-click to show or hide the island. Right-click for snap, start at login, desktop shortcut and exit.
 - **Taskbar pin or shortcut:** launching it again brings the running copy back instead of opening a second one.
 - **Right-click menu:**
-  - add or remove time zones
+  - add time zones
+  - **Time zones** submenu: for each city, edit (zone, label, abbreviation), move left/right, or remove. The leftmost city is the reference for the offsets.
   - 24-hour time
   - seconds
   - always on top

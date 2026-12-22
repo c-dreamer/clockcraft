@@ -425,7 +425,7 @@ namespace ClockCraft
 
             var add = new MenuItem { Header = "Add time zone..." };
             add.Click += delegate { AddZone(); };
-            var rem = new MenuItem { Header = "Remove time zone" };
+            var rem = new MenuItem { Header = "Time zones" };
 
             var h24 = new MenuItem { Header = "24-hour time", IsCheckable = true, IsChecked = settings.Use24h };
             h24.Click += delegate { settings.Use24h = h24.IsChecked; Tick(); settings.Save(); };
@@ -468,16 +468,31 @@ namespace ClockCraft
             {
                 boot.IsChecked = StartsWithWindows();
                 rem.Items.Clear();
-                for (int i = 0; i < settings.Zones.Count; i++)
+                int count = settings.Zones.Count;
+                for (int i = 0; i < count; i++)
                 {
                     int idx = i; // capture per item
-                    var it = new MenuItem { Header = settings.Zones[i].Label, IsEnabled = settings.Zones.Count > 1 };
-                    it.Click += delegate
+                    var zoneItem = new MenuItem { Header = settings.Zones[i].Label + (i == 0 ? "  (reference)" : "") };
+
+                    var edit = new MenuItem { Header = "Edit..." };
+                    edit.Click += delegate { EditZone(idx); };
+                    var left = new MenuItem { Header = "Move left", IsEnabled = idx > 0 };
+                    left.Click += delegate { MoveZone(idx, idx - 1); };
+                    var right = new MenuItem { Header = "Move right", IsEnabled = idx < count - 1 };
+                    right.Click += delegate { MoveZone(idx, idx + 1); };
+                    var del = new MenuItem { Header = "Remove", IsEnabled = count > 1 };
+                    del.Click += delegate
                     {
                         settings.Zones.RemoveAt(idx);
                         BuildRow(); Tick(); settings.Save();
                     };
-                    rem.Items.Add(it);
+
+                    zoneItem.Items.Add(edit);
+                    zoneItem.Items.Add(left);
+                    zoneItem.Items.Add(right);
+                    zoneItem.Items.Add(new Separator());
+                    zoneItem.Items.Add(del);
+                    rem.Items.Add(zoneItem);
                 }
 
                 remCopy.Items.Clear();
@@ -578,6 +593,25 @@ namespace ClockCraft
             }
         }
 
+        void EditZone(int idx)
+        {
+            var dlg = new AddZoneDialog(settings.Zones[idx]);
+            if (dlg.ShowDialog() == true && dlg.Result != null)
+            {
+                settings.Zones[idx] = dlg.Result;
+                BuildRow(); Tick(); settings.Save();
+            }
+        }
+
+        void MoveZone(int from, int to)
+        {
+            if (to < 0 || to >= settings.Zones.Count) return;
+            var z = settings.Zones[from];
+            settings.Zones.RemoveAt(from);
+            settings.Zones.Insert(to, z);
+            BuildRow(); Tick(); settings.Save();
+        }
+
         void AddZone()
         {
             var dlg = new AddZoneDialog();
@@ -634,9 +668,12 @@ namespace ClockCraft
     {
         public ZoneCfg Result;
 
-        public AddZoneDialog()
+        public AddZoneDialog() : this(null) { }
+
+        // existing != null opens the dialog in edit mode, prefilled.
+        public AddZoneDialog(ZoneCfg existing)
         {
-            Title = "Add time zone";
+            Title = existing == null ? "Add time zone" : "Edit time zone";
             Width = 440;
             SizeToContent = SizeToContent.Height;
             ResizeMode = ResizeMode.NoResize;
@@ -662,7 +699,15 @@ namespace ClockCraft
                 lbl.Text = name.Split(',')[0].Trim().ToUpperInvariant();
             };
 
-            var ok = new Button { Content = "Add", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            if (existing != null)
+            {
+                foreach (TimeZoneInfo z in (IEnumerable<TimeZoneInfo>)cb.ItemsSource)
+                    if (z.Id == existing.Id) { cb.SelectedItem = z; break; }
+                lbl.Text = existing.Label;   // after selection, so the auto-fill doesn't overwrite it
+                ab.Text = existing.Abbr ?? "";
+            }
+
+            var ok = new Button { Content = existing == null ? "Add" : "Save", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
             var cancel = new Button { Content = "Cancel", Width = 80, IsCancel = true };
             ok.Click += delegate
             {
