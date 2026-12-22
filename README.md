@@ -1,7 +1,7 @@
 # ClockCraft
 
 A floating "island" overlay that sits on top of your apps and shows several time zones side by side.
-The defaults are **Ballito (SAST)**, **Boise (MST/MDT)**, **Pampanga (PHT)** and **Vacoas-Phoenix, Mauritius (MUT)**.
+It starts with just your PC's own time zone; add the cities you need from the right-click menu.
 
 It's a single C# file built with the compiler that ships with Windows, so there's no SDK, no installer and nothing third-party.
 
@@ -49,16 +49,8 @@ SmartScreen may warn the first time because the exe isn't code-signed. Click **M
   - `GMT/BST` for standard/summer
   - blank to show the UTC offset
 - **Copy items:** optional click-to-copy strips under the clocks, such as a phone number, email or login name. Add or remove them from the right-click menu (**Add copy item…** / **Remove copy item**). Clicking a strip copies its value. They're stored only in your local settings file, never in this repo, and there are none by default. Don't store passwords in them.
-- **Settings:** stored in `%APPDATA%\DualClock\settings.json`. This is the same file the old PowerShell version used, so your cities carry over.
+- **Settings:** stored in `%APPDATA%\DualClock\settings.json`. Updating or reinstalling keeps your cities and copy items.
 
 ## Changing it
 
-All the code is in `DualClock.cs`. The default cities are in `Settings.Defaults()`. Edit the file, then run `build.cmd` again.
-
-## Migrating from the PowerShell version
-
-The old scripts are in `legacy-powershell/`. If you ran its `Install.ps1`, remove the old Startup shortcut so you don't get two clocks at logon:
-
-```powershell
-Remove-Item "$([Environment]::GetFolderPath('Startup'))\DualClock.lnk" -ErrorAction SilentlyContinue
-```
+All the code is in `DualClock.cs`. The default (local time zone only) is in `Settings.Defaults()`. Edit the file, then run `build.cmd` again.
