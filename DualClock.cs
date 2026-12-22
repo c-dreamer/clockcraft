@@ -374,13 +374,29 @@ namespace ClockCraft
 
         void PlaceOnLoad()
         {
-            bool ok = settings.Left.HasValue && settings.Top.HasValue
-                && settings.Left.Value >= SystemParameters.VirtualScreenLeft
-                && settings.Left.Value <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 80
-                && settings.Top.Value >= SystemParameters.VirtualScreenTop
-                && settings.Top.Value <= SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 40;
+            bool ok = settings.Left.HasValue && settings.Top.HasValue && OnAnyScreen(settings.Left.Value, settings.Top.Value);
             if (ok) { Left = settings.Left.Value; Top = settings.Top.Value; }
-            else SnapTopCenter();
+            else SnapToPrimary();
+        }
+
+        // True if the point (just inside the island's top-left corner) is on a real monitor. The virtual-screen
+        // bounding box is not enough: with monitors stacked above the laptop it includes empty corners that no screen covers.
+        bool OnAnyScreen(double left, double top)
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var p = new System.Drawing.Point((int)((left + 40) * dpi.DpiScaleX), (int)((top + 20) * dpi.DpiScaleY));
+            foreach (var sc in System.Windows.Forms.Screen.AllScreens)
+                if (sc.WorkingArea.Contains(p)) return true;
+            return false;
+        }
+
+        // Top-center of the primary monitor.
+        void SnapToPrimary()
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var wa = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
+            Left = wa.Left / dpi.DpiScaleX; Top = wa.Top / dpi.DpiScaleY;
+            SnapTopCenter();
         }
 
         // Snap to the top-center of whichever monitor the widget is currently on.
@@ -550,6 +566,7 @@ namespace ClockCraft
 
         public void ShowFromTray()
         {
+            if (!OnAnyScreen(Left, Top)) { SnapToPrimary(); settings.Save(); } // never reappear on no monitor
             Show();
             Topmost = false; Topmost = settings.Topmost;
             Activate();
