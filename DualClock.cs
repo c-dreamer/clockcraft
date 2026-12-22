@@ -58,14 +58,12 @@ namespace ClockCraft
         }
 
         // First zone is the reference for offsets and Today/Tomorrow.
+        // Default is just this PC's own time zone; users add cities from the right-click menu.
         public static List<ZoneCfg> Defaults()
         {
             return new List<ZoneCfg>
             {
-                new ZoneCfg { Label = "BALLITO",  Id = "South Africa Standard Time", Abbr = "SAST" },
-                new ZoneCfg { Label = "BOISE",    Id = "Mountain Standard Time",     Abbr = "MST/MDT" },
-                new ZoneCfg { Label = "PAMPANGA", Id = "Singapore Standard Time",    Abbr = "PHT" }, // UTC+8, Philippines
-                new ZoneCfg { Label = "VACOAS-PHOENIX", Id = "Mauritius Standard Time", Abbr = "MUT" } // UTC+4, Mauritius (Port Louis zone), no DST
+                new ZoneCfg { Label = "LOCAL", Id = TimeZoneInfo.Local.Id, Abbr = "" } // blank abbr = shows UTC offset
             };
         }
 
